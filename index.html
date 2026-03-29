@@ -1,0 +1,489 @@
+
+<style>
+*{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:var(--font-sans);}
+.dash{background:var(--color-background-tertiary);min-height:100vh;padding:0;}
+.topbar{background:#1C2340;padding:14px 20px;display:flex;align-items:center;justify-content:space-between;}
+.topbar-title{color:#fff;font-size:15px;font-weight:500;}
+.topbar-sub{color:#a0aec0;font-size:12px;margin-top:2px;}
+.topbar-right{display:flex;align-items:center;gap:10px;}
+.live-badge{background:#1D9E75;color:#fff;font-size:11px;padding:3px 10px;border-radius:20px;font-weight:500;}
+.time-display{color:#a0aec0;font-size:12px;}
+.nav{background:#253062;display:flex;gap:2px;padding:0 20px;}
+.nav-btn{padding:10px 18px;font-size:13px;color:#a0aec0;cursor:pointer;border:none;background:none;border-bottom:2px solid transparent;transition:all 0.15s;}
+.nav-btn.active{color:#fff;border-bottom:2px solid #D63384;}
+.nav-btn:hover{color:#fff;}
+.content{padding:20px;}
+.page{display:none;}
+.page.active{display:block;}
+.kpi-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:20px;}
+.kpi{background:var(--color-background-primary);border:0.5px solid var(--color-border-tertiary);border-radius:var(--border-radius-lg);padding:14px 16px;}
+.kpi-label{font-size:12px;color:var(--color-text-secondary);margin-bottom:6px;}
+.kpi-val{font-size:22px;font-weight:500;color:var(--color-text-primary);}
+.kpi-sub{font-size:11px;margin-top:4px;}
+.kpi-up{color:#1D9E75;}
+.kpi-down{color:#E24B4A;}
+.kpi-bar{height:3px;border-radius:2px;margin-top:8px;background:var(--color-border-tertiary);}
+.kpi-bar-fill{height:100%;border-radius:2px;}
+.row2{display:grid;grid-template-columns:2fr 1fr;gap:14px;margin-bottom:20px;}
+.row3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-bottom:20px;}
+.card{background:var(--color-background-primary);border:0.5px solid var(--color-border-tertiary);border-radius:var(--border-radius-lg);padding:16px;}
+.card-title{font-size:13px;font-weight:500;color:var(--color-text-primary);margin-bottom:14px;}
+.chart-wrap{position:relative;width:100%;}
+.building-row{display:flex;align-items:center;gap:10px;margin-bottom:10px;}
+.building-name{font-size:12px;color:var(--color-text-secondary);width:100px;flex-shrink:0;}
+.bar-track{flex:1;height:8px;background:var(--color-background-secondary);border-radius:4px;overflow:hidden;}
+.bar-fill{height:100%;border-radius:4px;transition:width 0.6s;}
+.bar-val{font-size:12px;color:var(--color-text-primary);width:50px;text-align:right;flex-shrink:0;}
+.alert-row{display:flex;align-items:flex-start;gap:10px;padding:10px 0;border-bottom:0.5px solid var(--color-border-tertiary);}
+.alert-row:last-child{border-bottom:none;}
+.alert-dot{width:8px;height:8px;border-radius:50%;flex-shrink:0;margin-top:4px;}
+.alert-text{font-size:12px;color:var(--color-text-primary);}
+.alert-time{font-size:11px;color:var(--color-text-secondary);}
+.legend{display:flex;flex-wrap:wrap;gap:14px;margin-bottom:10px;}
+.leg-item{display:flex;align-items:center;gap:5px;font-size:12px;color:var(--color-text-secondary);}
+.leg-sq{width:10px;height:10px;border-radius:2px;flex-shrink:0;}
+.forecast-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:8px;margin-top:8px;}
+.fc-day{background:var(--color-background-secondary);border-radius:var(--border-radius-md);padding:10px 6px;text-align:center;}
+.fc-day-name{font-size:11px;color:var(--color-text-secondary);}
+.fc-val{font-size:14px;font-weight:500;color:var(--color-text-primary);margin:4px 0;}
+.fc-badge{font-size:10px;padding:2px 6px;border-radius:10px;}
+.fc-high{background:#FCEBEB;color:#A32D2D;}
+.fc-med{background:#FAEEDA;color:#633806;}
+.fc-low{background:#EAF3DE;color:#27500A;}
+.sensor-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;}
+.sensor-card{background:var(--color-background-secondary);border-radius:var(--border-radius-md);padding:12px;}
+.sensor-name{font-size:12px;font-weight:500;color:var(--color-text-primary);}
+.sensor-val{font-size:18px;font-weight:500;margin:4px 0;}
+.sensor-status{font-size:11px;padding:2px 8px;border-radius:10px;display:inline-block;}
+.s-ok{background:#EAF3DE;color:#27500A;}
+.s-warn{background:#FAEEDA;color:#633806;}
+.s-alert{background:#FCEBEB;color:#A32D2D;}
+.stat-table{width:100%;border-collapse:collapse;}
+.stat-table th{font-size:11px;color:var(--color-text-secondary);text-align:left;padding:6px 8px;border-bottom:0.5px solid var(--color-border-tertiary);}
+.stat-table td{font-size:12px;color:var(--color-text-primary);padding:7px 8px;border-bottom:0.5px solid var(--color-border-tertiary);}
+.stat-table tr:last-child td{border-bottom:none;}
+.pill{font-size:11px;padding:2px 8px;border-radius:10px;}
+.pill-green{background:#EAF3DE;color:#27500A;}
+.pill-amber{background:#FAEEDA;color:#633806;}
+.pill-red{background:#FCEBEB;color:#A32D2D;}
+.pill-blue{background:#E6F1FB;color:#0C447C;}
+.refresh-btn{background:#1C2340;color:#fff;border:none;padding:7px 16px;border-radius:var(--border-radius-md);font-size:12px;cursor:pointer;margin-bottom:16px;}
+.refresh-btn:active{opacity:0.8;}
+.section-label{font-size:11px;font-weight:500;color:var(--color-text-secondary);letter-spacing:0.04em;text-transform:uppercase;margin-bottom:10px;}
+</style>
+
+<div class="dash">
+
+<div class="topbar">
+  <div>
+    <div class="topbar-title">AI Water Demand Forecasting — Campus Operations</div>
+    <div class="topbar-sub">Intelligent water prediction and resource management system</div>
+  </div>
+  <div class="topbar-right">
+    <span class="live-badge">● Live</span>
+    <span class="time-display" id="clockDisplay">--:--:--</span>
+  </div>
+</div>
+
+<div class="nav">
+  <button class="nav-btn active" onclick="showPage('overview')">Overview</button>
+  <button class="nav-btn" onclick="showPage('forecast')">Forecast</button>
+  <button class="nav-btn" onclick="showPage('buildings')">Buildings</button>
+  <button class="nav-btn" onclick="showPage('sensors')">Sensors</button>
+  <button class="nav-btn" onclick="showPage('savings')">Savings</button>
+</div>
+
+<div class="content">
+
+<div id="page-overview" class="page active">
+  <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:16px;">
+    <div class="section-label">Live Overview</div>
+    <button class="refresh-btn" onclick="refreshAll()">Refresh data</button>
+  </div>
+
+  <div class="kpi-grid">
+    <div class="kpi">
+      <div class="kpi-label">Current demand</div>
+      <div class="kpi-val" id="kpi1">-- kL</div>
+      <div class="kpi-sub kpi-up" id="kpi1s">Loading...</div>
+      <div class="kpi-bar"><div class="kpi-bar-fill" id="kpi1b" style="background:#185FA5;width:0%"></div></div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-label">AI predicted (today)</div>
+      <div class="kpi-val" id="kpi2">-- kL</div>
+      <div class="kpi-sub kpi-up" id="kpi2s">92% accuracy</div>
+      <div class="kpi-bar"><div class="kpi-bar-fill" id="kpi2b" style="background:#D63384;width:0%"></div></div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-label">Water saved today</div>
+      <div class="kpi-val" id="kpi3">-- kL</div>
+      <div class="kpi-sub kpi-up">35% less than baseline</div>
+      <div class="kpi-bar"><div class="kpi-bar-fill" id="kpi3b" style="background:#1D9E75;width:0%"></div></div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-label">Active sensors</div>
+      <div class="kpi-val" id="kpi4">--/150</div>
+      <div class="kpi-sub" id="kpi4s">-- buildings online</div>
+      <div class="kpi-bar"><div class="kpi-bar-fill" id="kpi4b" style="background:#639922;width:0%"></div></div>
+    </div>
+  </div>
+
+  <div class="row2">
+    <div class="card">
+      <div class="card-title">Actual vs predicted demand — today (hourly, kL)</div>
+      <div class="legend">
+        <span class="leg-item"><span class="leg-sq" style="background:#185FA5"></span>Actual</span>
+        <span class="leg-item"><span class="leg-sq" style="background:#D63384;opacity:0.7"></span>AI predicted</span>
+      </div>
+      <div class="chart-wrap" style="height:220px;"><canvas id="ch_main"></canvas></div>
+    </div>
+    <div class="card">
+      <div class="card-title">Alerts &amp; anomalies</div>
+      <div id="alerts-list"></div>
+    </div>
+  </div>
+
+  <div class="row3">
+    <div class="card">
+      <div class="card-title">Demand by zone</div>
+      <div class="chart-wrap" style="height:180px;"><canvas id="ch_zone"></canvas></div>
+    </div>
+    <div class="card">
+      <div class="card-title">Usage distribution</div>
+      <div class="chart-wrap" style="height:180px;"><canvas id="ch_donut"></canvas></div>
+    </div>
+    <div class="card">
+      <div class="card-title">System health</div>
+      <div id="sys_health"></div>
+    </div>
+  </div>
+</div>
+
+<div id="page-forecast" class="page">
+  <div class="section-label" style="margin-bottom:16px;">7-Day Forecast</div>
+  <div class="card" style="margin-bottom:16px;">
+    <div class="card-title">Weekly demand forecast (kL/day)</div>
+    <div class="legend">
+      <span class="leg-item"><span class="leg-sq" style="background:#185FA5"></span>Forecasted demand</span>
+      <span class="leg-item"><span class="leg-sq" style="background:#1D9E75"></span>Recommended supply</span>
+    </div>
+    <div class="chart-wrap" style="height:240px;"><canvas id="ch_forecast"></canvas></div>
+  </div>
+  <div class="card" style="margin-bottom:16px;">
+    <div class="card-title">Daily forecast summary</div>
+    <div class="forecast-grid" id="fc_days"></div>
+  </div>
+  <div class="card">
+    <div class="card-title">Monthly trend — consumption (kL)</div>
+    <div class="chart-wrap" style="height:200px;"><canvas id="ch_monthly"></canvas></div>
+  </div>
+</div>
+
+<div id="page-buildings" class="page">
+  <div class="section-label" style="margin-bottom:16px;">Building-wise water usage</div>
+  <div class="card" style="margin-bottom:16px;">
+    <div class="card-title">Live consumption per building (kL/hr)</div>
+    <div id="building_bars"></div>
+  </div>
+  <div class="row2">
+    <div class="card">
+      <div class="card-title">Before vs after AI (kL/day)</div>
+      <div class="legend">
+        <span class="leg-item"><span class="leg-sq" style="background:#185FA5"></span>Before AI</span>
+        <span class="leg-item"><span class="leg-sq" style="background:#1D9E75"></span>After AI</span>
+      </div>
+      <div class="chart-wrap" style="height:220px;"><canvas id="ch_bvsa"></canvas></div>
+    </div>
+    <div class="card">
+      <div class="card-title">Building status</div>
+      <table class="stat-table">
+        <thead><tr><th>Building</th><th>Usage</th><th>Status</th></tr></thead>
+        <tbody id="bldg_table"></tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<div id="page-sensors" class="page">
+  <div class="section-label" style="margin-bottom:16px;">IoT sensor network — 150 smart meters across 25 buildings</div>
+  <div class="card" style="margin-bottom:16px;">
+    <div class="card-title">Sensor readings — live</div>
+    <div class="sensor-grid" id="sensor_grid"></div>
+  </div>
+  <div class="card">
+    <div class="card-title">Algorithm accuracy comparison</div>
+    <div class="legend">
+      <span class="leg-item"><span class="leg-sq" style="background:#185FA5"></span>Training accuracy</span>
+      <span class="leg-item"><span class="leg-sq" style="background:#1D9E75"></span>Testing accuracy</span>
+    </div>
+    <div class="chart-wrap" style="height:220px;"><canvas id="ch_algo"></canvas></div>
+  </div>
+</div>
+
+<div id="page-savings" class="page">
+  <div class="section-label" style="margin-bottom:16px;">Cost savings &amp; sustainability impact</div>
+  <div class="kpi-grid">
+    <div class="kpi">
+      <div class="kpi-label">Water saved (total)</div>
+      <div class="kpi-val">35%</div>
+      <div class="kpi-sub kpi-up">vs baseline</div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-label">Cost reduction</div>
+      <div class="kpi-val">40%</div>
+      <div class="kpi-sub kpi-up">operational expenses</div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-label">Leak detection</div>
+      <div class="kpi-val">50%</div>
+      <div class="kpi-sub kpi-up">faster response</div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-label">Carbon footprint</div>
+      <div class="kpi-val">25%</div>
+      <div class="kpi-sub kpi-up">decrease</div>
+    </div>
+  </div>
+  <div class="row2">
+    <div class="card">
+      <div class="card-title">Cumulative cost savings over 8 months (₹ Lakhs)</div>
+      <div class="legend">
+        <span class="leg-item"><span class="leg-sq" style="background:#D63384"></span>Cumulative savings</span>
+        <span class="leg-item"><span class="leg-sq" style="background:#185FA5"></span>Monthly savings</span>
+      </div>
+      <div class="chart-wrap" style="height:220px;"><canvas id="ch_savings"></canvas></div>
+    </div>
+    <div class="card">
+      <div class="card-title">Implementation phases</div>
+      <div class="chart-wrap" style="height:220px;"><canvas id="ch_phases"></canvas></div>
+    </div>
+  </div>
+</div>
+
+</div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<script>
+var charts = {};
+
+function showPage(name) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('page-'+name).classList.add('active');
+  event.target.classList.add('active');
+  setTimeout(function(){ renderPageCharts(name); }, 50);
+}
+
+function rnd(min,max){ return Math.round(Math.random()*(max-min)+min); }
+
+function updateClock(){
+  var now = new Date();
+  document.getElementById('clockDisplay').textContent =
+    now.toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit',second:'2-digit'});
+}
+setInterval(updateClock,1000); updateClock();
+
+function refreshAll(){
+  var d = rnd(180,240);
+  document.getElementById('kpi1').textContent = d+' kL';
+  document.getElementById('kpi1b').style.width = Math.round(d/300*100)+'%';
+  document.getElementById('kpi1s').textContent = (rnd(0,1)?'+':'-')+rnd(1,8)+'% vs yesterday';
+
+  var pred = rnd(d-10,d+10);
+  document.getElementById('kpi2').textContent = pred+' kL';
+  document.getElementById('kpi2b').style.width = Math.round(pred/300*100)+'%';
+
+  var saved = rnd(60,90);
+  document.getElementById('kpi3').textContent = saved+' kL';
+  document.getElementById('kpi3b').style.width = Math.round(saved/150*100)+'%';
+
+  var sens = rnd(142,150);
+  document.getElementById('kpi4').textContent = sens+'/150';
+  document.getElementById('kpi4s').textContent = rnd(22,25)+' buildings online';
+  document.getElementById('kpi4b').style.width = Math.round(sens/150*100)+'%';
+
+  renderAlerts();
+  renderSysHealth();
+  if(charts['ch_main']) updateMainChart();
+  if(charts['ch_zone']) updateZoneChart();
+  renderBuildingBars();
+  renderBldgTable();
+  renderSensorGrid();
+}
+
+function renderAlerts(){
+  var items = [
+    {col:'#E24B4A', text:'Hostel B — usage spike +18% above threshold', time:'2 min ago'},
+    {col:'#BA7517', text:'Lab complex — predicted peak in 45 mins', time:'8 min ago'},
+    {col:'#1D9E75', text:'Admin block — optimal flow maintained', time:'12 min ago'},
+    {col:'#1D9E75', text:'Cafeteria — within forecast range', time:'20 min ago'},
+    {col:'#BA7517', text:'Library — sensor 4C offline, rerouting', time:'31 min ago'},
+  ];
+  document.getElementById('alerts-list').innerHTML = items.map(function(a){
+    return '<div class="alert-row"><div class="alert-dot" style="background:'+a.col+'"></div>'+
+      '<div><div class="alert-text">'+a.text+'</div><div class="alert-time">'+a.time+'</div></div></div>';
+  }).join('');
+}
+
+function renderSysHealth(){
+  var rows = [
+    {label:'ML model status', val:'Running', cls:'pill-green'},
+    {label:'Data pipeline', val:'Active', cls:'pill-green'},
+    {label:'IoT feed', val:'Live', cls:'pill-green'},
+    {label:'Prediction accuracy', val:'92%', cls:'pill-blue'},
+    {label:'Anomalies today', val:rnd(1,4)+' flagged', cls:'pill-amber'},
+    {label:'Last model update', val:'3h ago', cls:'pill-blue'},
+  ];
+  document.getElementById('sys_health').innerHTML = '<table class="stat-table">'+
+    rows.map(function(r){
+      return '<tr><td style="color:var(--color-text-secondary)">'+r.label+'</td>'+
+        '<td><span class="pill '+r.cls+'">'+r.val+'</span></td></tr>';
+    }).join('')+'</table>';
+}
+
+function makeChart(id, config){
+  if(charts[id]){ charts[id].destroy(); }
+  var el = document.getElementById(id);
+  if(!el) return;
+  charts[id] = new Chart(el, config);
+}
+
+function updateMainChart(){
+  var labels = ['6am','7am','8am','9am','10am','11am','12pm','1pm','2pm','3pm','4pm','5pm'];
+  var actual = labels.map(function(){ return rnd(12,32); });
+  var pred   = actual.map(function(v){ return v + rnd(-2,2); });
+  charts['ch_main'].data.datasets[0].data = actual;
+  charts['ch_main'].data.datasets[1].data = pred;
+  charts['ch_main'].update();
+}
+
+function updateZoneChart(){
+  charts['ch_zone'].data.datasets[0].data = [rnd(30,50),rnd(20,35),rnd(10,20),rnd(8,15),rnd(15,25),rnd(8,14)];
+  charts['ch_zone'].update();
+}
+
+function renderPageCharts(page){
+  if(page==='overview'){
+    var labels = ['6am','7am','8am','9am','10am','11am','12pm','1pm','2pm','3pm','4pm','5pm'];
+    var actual = labels.map(function(){ return rnd(12,32); });
+    var pred   = actual.map(function(v){ return v+rnd(-2,2); });
+    makeChart('ch_main',{type:'line',data:{labels:labels,datasets:[
+      {label:'Actual',data:actual,borderColor:'#185FA5',backgroundColor:'rgba(24,95,165,0.08)',tension:0.4,pointRadius:4,fill:true},
+      {label:'Predicted',data:pred,borderColor:'#D63384',backgroundColor:'rgba(214,51,132,0.06)',tension:0.4,pointRadius:4,borderDash:[5,3],fill:false}
+    ]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false},tooltip:{callbacks:{label:function(c){return ' '+c.parsed.y+' kL';}}}},scales:{y:{ticks:{callback:function(v){return v+' kL';}},grid:{color:'rgba(0,0,0,0.05)'}},x:{ticks:{autoSkip:false,maxRotation:45}}}}});
+
+    makeChart('ch_zone',{type:'bar',data:{labels:['Hostels','Labs','Admin','Library','Cafeteria','Sports'],datasets:[{data:[42,30,16,12,22,11],backgroundColor:'#185FA5',borderRadius:4}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false},tooltip:{callbacks:{label:function(c){return ' '+c.parsed.y+' kL/hr';}}}},scales:{y:{ticks:{callback:function(v){return v+' kL';}},grid:{color:'rgba(0,0,0,0.05)'}},x:{ticks:{autoSkip:false}}}}});
+
+    makeChart('ch_donut',{type:'doughnut',data:{labels:['Hostels 32%','Labs 22%','Admin 12%','Cafeteria 17%','Others 17%'],datasets:[{data:[32,22,12,17,17],backgroundColor:['#185FA5','#D63384','#1D9E75','#BA7517','#B4B2A9'],borderWidth:2,borderColor:'var(--color-background-primary)'}]},options:{responsive:true,maintainAspectRatio:false,cutout:'62%',plugins:{legend:{display:false},tooltip:{callbacks:{label:function(c){return ' '+c.parsed+'%';}}}}}});
+  }
+
+  if(page==='forecast'){
+    var fdays=['Mon','Tue','Wed','Thu','Fri','Sat','Sun'];
+    var fdem=[1820,1950,2100,2080,2260,1600,1450];
+    var fsup=fdem.map(function(v){return Math.round(v*1.05);});
+    makeChart('ch_forecast',{type:'bar',data:{labels:fdays,datasets:[
+      {label:'Forecasted demand',data:fdem,backgroundColor:'#185FA5',borderRadius:4},
+      {label:'Recommended supply',data:fsup,backgroundColor:'#1D9E75',borderRadius:4}
+    ]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false},tooltip:{callbacks:{label:function(c){return ' '+c.parsed.y+' kL';}}}},scales:{y:{ticks:{callback:function(v){return v+' kL';}},grid:{color:'rgba(0,0,0,0.05)'}},x:{ticks:{autoSkip:false}}}}});
+
+    var fcGrid=document.getElementById('fc_days');
+    var levels=['low','low','med','med','high','low','low'];
+    var lbls=['Low','Low','Medium','Medium','High','Low','Low'];
+    fcGrid.innerHTML=fdays.map(function(d,i){
+      return '<div class="fc-day"><div class="fc-day-name">'+d+'</div>'+
+        '<div class="fc-val">'+fdem[i]+'</div>'+
+        '<div class="fc-badge fc-'+levels[i]+'">'+lbls[i]+'</div></div>';
+    }).join('');
+
+    makeChart('ch_monthly',{type:'line',data:{labels:['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'],datasets:[{data:[1850,1720,1900,2100,2400,2650,2700,2600,2200,1950,1800,1700],borderColor:'#185FA5',backgroundColor:'rgba(24,95,165,0.08)',tension:0.4,pointRadius:4,fill:true}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false},tooltip:{callbacks:{label:function(c){return ' '+c.parsed.y+' kL';}}}},scales:{y:{ticks:{callback:function(v){return v+' kL';}},grid:{color:'rgba(0,0,0,0.05)'}},x:{ticks:{autoSkip:false}}}}});
+  }
+
+  if(page==='buildings'){
+    renderBuildingBars();
+    makeChart('ch_bvsa',{type:'bar',data:{labels:['Hostels','Labs','Admin','Library','Cafeteria','Sports'],datasets:[
+      {label:'Before AI',data:[520,380,210,160,290,140],backgroundColor:'#185FA5',borderRadius:4},
+      {label:'After AI', data:[338,247,137,104,189,91], backgroundColor:'#1D9E75',borderRadius:4}
+    ]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false},tooltip:{callbacks:{label:function(c){return ' '+c.parsed.y+' kL';}}}},scales:{y:{ticks:{callback:function(v){return v+' kL';}},grid:{color:'rgba(0,0,0,0.05)'}},x:{ticks:{autoSkip:false}}}}});
+    renderBldgTable();
+  }
+
+  if(page==='sensors'){
+    renderSensorGrid();
+    makeChart('ch_algo',{type:'bar',data:{labels:['Hist. Avg','ARIMA','Rand Forest','Grad Boost','LSTM','Ensemble'],datasets:[
+      {label:'Training',data:[62,70,89,91,93,96],backgroundColor:'#185FA5',borderRadius:4},
+      {label:'Testing', data:[58,67,85,88,90,92],backgroundColor:'#1D9E75',borderRadius:4}
+    ]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false},tooltip:{callbacks:{label:function(c){return ' '+c.parsed.y+'%';}}}},scales:{y:{min:50,max:100,ticks:{callback:function(v){return v+'%';}},grid:{color:'rgba(0,0,0,0.05)'}},x:{ticks:{autoSkip:false}}}}});
+  }
+
+  if(page==='savings'){
+    makeChart('ch_savings',{type:'bar',data:{labels:['M1','M2','M3','M4','M5','M6','M7','M8'],datasets:[
+      {label:'Cumulative',data:[0.8,1.9,3.2,4.8,6.5,8.4,10.5,12.8],type:'line',borderColor:'#D63384',backgroundColor:'rgba(214,51,132,0.08)',tension:0.4,pointRadius:5,fill:true,yAxisID:'y2'},
+      {label:'Monthly',  data:[0.8,1.1,1.3,1.6,1.7,1.9,2.1,2.3],backgroundColor:'#185FA5',borderRadius:4,yAxisID:'y1'}
+    ]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false},tooltip:{callbacks:{label:function(c){return ' \u20b9'+c.parsed.y+'L';}}}},scales:{y1:{position:'left',ticks:{callback:function(v){return '\u20b9'+v+'L';}},grid:{color:'rgba(0,0,0,0.05)'}},y2:{position:'right',ticks:{callback:function(v){return '\u20b9'+v+'L';}},grid:{display:false}}}}});
+
+    makeChart('ch_phases',{type:'bar',indexAxis:'y',data:{labels:['Phase 1: Assessment','Phase 2: Installation','Phase 3: Testing','Phase 4: Full Operation'],datasets:[{data:[4,8,4,8],backgroundColor:['#B5D4F4','#185FA5','#B5D4F4','#D63384'],borderRadius:4}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false},tooltip:{callbacks:{label:function(c){return ' '+c.parsed.x+' weeks';}}}},scales:{x:{max:24,ticks:{callback:function(v){return 'Wk '+v;}},grid:{color:'rgba(0,0,0,0.05)'}},y:{ticks:{autoSkip:false}}}}});
+  }
+}
+
+function renderBuildingBars(){
+  var buildings=[
+    {name:'Hostels (6)',val:rnd(28,42),max:50,color:'#185FA5'},
+    {name:'Labs (5)',val:rnd(18,30),max:40,color:'#D63384'},
+    {name:'Admin (3)',val:rnd(10,18),max:25,color:'#1D9E75'},
+    {name:'Library (2)',val:rnd(6,12),max:18,color:'#BA7517'},
+    {name:'Cafeteria (3)',val:rnd(14,22),max:30,color:'#639922'},
+    {name:'Sports (2)',val:rnd(6,12),max:18,color:'#7F77DD'},
+    {name:'Classrooms (4)',val:rnd(14,24),max:30,color:'#185FA5'},
+  ];
+  document.getElementById('building_bars').innerHTML = buildings.map(function(b){
+    var pct=Math.round(b.val/b.max*100);
+    return '<div class="building-row">'+
+      '<div class="building-name">'+b.name+'</div>'+
+      '<div class="bar-track"><div class="bar-fill" style="width:'+pct+'%;background:'+b.color+'"></div></div>'+
+      '<div class="bar-val">'+b.val+' kL</div></div>';
+  }).join('');
+}
+
+function renderBldgTable(){
+  var rows=[
+    {n:'Hostel A',u:rnd(80,120)+'kL',s:'Normal',c:'pill-green'},
+    {n:'Hostel B',u:rnd(90,140)+'kL',s:'High',c:'pill-red'},
+    {n:'Lab Block',u:rnd(60,90)+'kL',s:'Normal',c:'pill-green'},
+    {n:'Admin',u:rnd(30,50)+'kL',s:'Normal',c:'pill-green'},
+    {n:'Library',u:rnd(20,35)+'kL',s:'Low',c:'pill-amber'},
+    {n:'Cafeteria',u:rnd(40,65)+'kL',s:'Normal',c:'pill-green'},
+  ];
+  document.getElementById('bldg_table').innerHTML=rows.map(function(r){
+    return '<tr><td>'+r.n+'</td><td>'+r.u+'</td><td><span class="pill '+r.c+'">'+r.s+'</span></td></tr>';
+  }).join('');
+}
+
+function renderSensorGrid(){
+  var sensors=[
+    {name:'Hostel block A',val:rnd(18,28)+' kL/hr',status:'Normal',cls:'s-ok'},
+    {name:'Lab complex',val:rnd(12,22)+' kL/hr',status:'High',cls:'s-warn'},
+    {name:'Admin building',val:rnd(8,14)+' kL/hr',status:'Normal',cls:'s-ok'},
+    {name:'Library',val:rnd(4,8)+' kL/hr',status:'Normal',cls:'s-ok'},
+    {name:'Cafeteria',val:rnd(10,18)+' kL/hr',status:'Normal',cls:'s-ok'},
+    {name:'Sports complex',val:rnd(4,10)+' kL/hr',status:'Alert',cls:'s-alert'},
+  ];
+  document.getElementById('sensor_grid').innerHTML=sensors.map(function(s){
+    return '<div class="sensor-card">'+
+      '<div class="sensor-name">'+s.name+'</div>'+
+      '<div class="sensor-val" style="color:var(--color-text-primary)">'+s.val+'</div>'+
+      '<span class="sensor-status '+s.cls+'">'+s.status+'</span></div>';
+  }).join('');
+}
+
+refreshAll();
+renderPageCharts('overview');
+
+setInterval(function(){
+  var d=rnd(180,240);
+  document.getElementById('kpi1').textContent=d+' kL';
+  document.getElementById('kpi1b').style.width=Math.round(d/300*100)+'%';
+  if(charts['ch_main']) updateMainChart();
+}, 5000);
+</script>
